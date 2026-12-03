@@ -29,5 +29,7 @@ export async function createClient() {
 export function createAdminClient() {
   return createPlainClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
+    // Give up after 8s so a paused/down database fails fast (the quote form then falls back to Netlify Forms).
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(8000) }) },
   });
 }

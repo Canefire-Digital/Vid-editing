@@ -36,48 +36,70 @@ export async function submitQuoteAction(_prev: ActionResult, fd: FormData): Prom
     message: str(fd, "message")?.slice(0, 3000) ?? null,
   };
 
-  const supabase = createAdminClient();
-
-  // Photos (already shrunk in the browser). Max 5, images only, 2MB each.
-  const files = fd
-    .getAll("photos")
-    .filter((f): f is File => f instanceof File && f.size > 0)
-    .slice(0, MAX_PHOTOS);
+  // If the database can't be reached (paused, outage, bad key) we hand back `fallback`
+  // and the browser re-sends the request to Netlify Forms, so the lead is never lost.
+  const FALLBACK: ActionResult = { error: "Sorry, that didn't send. Please call or text us instead.", fallback: true };
+  let supabase: ReturnType<typeof createAdminClient>;
   const photo_paths: string[] = [];
-  for (const f of files) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 2 * 1024 * 1024) continue;
-    const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
-    const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from("quote-photos").upload(path, f, { contentType: f.type });
-    if (!upErr) photo_paths.push(path);
+  try {
+    supabase = createAdminClient();
+
+    // Photos (already shrunk in the browser). Max 5, images only, 2MB each. Uploaded in parallel.
+    const files = fd
+      .getAll("photos")
+      .filter((f): f is File => f instanceof File && f.size > 0)
+      .slice(0, MAX_PHOTOS)
+      .filter((f) => ["image/jpeg", "image/png", "image/webp"].includes(f.type) && f.size <= 2 * 1024 * 1024);
+    const uploads = await Promise.all(
+      files.map(async (f) => {
+        const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
+        const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("quote-photos").upload(path, f, { contentType: f.type });
+        return upErr ? null : path;
+      }),
+    );
+    photo_paths.push(...uploads.filter((x): x is string => !!x));
+    // Every photo failed: storage is down, so use the fallback (which keeps the photos).
+    if (files.length && !photo_paths.length) {
+      console.error("quote photo uploads all failed; using Netlify Forms fallback");
+      return FALLBACK;
+    }
+
+    const { error } = await supabase.from("quote_requests").insert({ ...row, photo_paths });
+    if (error) {
+      console.error("quote insert failed; using Netlify Forms fallback", error);
+      return FALLBACK;
+    }
+  } catch (e) {
+    console.error("quote save threw; using Netlify Forms fallback", e);
+    return FALLBACK;
   }
 
-  const { error } = await supabase.from("quote_requests").insert({ ...row, photo_paths });
-  if (error) {
-    console.error("quote insert failed", error);
-    return { error: "Sorry, that didn't send. Please call or text us instead." };
-  }
-
-  const { data: s } = await supabase.from("settings").select("quote_notify_email, business_name").eq("id", 1).single();
-  const to = (s?.quote_notify_email ?? "").split(/[,;\s]+/).filter(Boolean);
-  if (to.length) {
-    const lines = [
-      `Name: ${row.name}`,
-      `Phone: ${row.phone}`,
-      row.email ? `Email: ${row.email}` : null,
-      row.suburb ? `Suburb: ${row.suburb}` : null,
-      row.load_size_guess ? `Load: ${row.load_size_guess}` : null,
-      row.preferred_date ? `Preferred date: ${row.preferred_date}` : null,
-      photo_paths.length ? `Photos: ${photo_paths.length} attached (view in dashboard)` : null,
-      row.message ? `\n${row.message}` : null,
-    ].filter(Boolean) as string[];
-    await sendEmail({
-      to,
-      subject: `New quote request: ${row.name}${row.suburb ? ` (${row.suburb})` : ""}`,
-      text: lines.join("\n"),
-      html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">${lines.map((l) => escapeHtml(l)).join("<br>")}<br><br><a href="${SITE_URL}/admin/quotes">Open in dashboard</a></div>`,
-      replyTo: row.email,
-    }).catch(() => null);
+  // The lead is saved. Anything below is a bonus: a failure here must not trigger the fallback (it would duplicate the lead).
+  try {
+    const { data: s } = await supabase.from("settings").select("quote_notify_email, business_name").eq("id", 1).single();
+    const to = (s?.quote_notify_email ?? "").split(/[,;\s]+/).filter(Boolean);
+    if (to.length) {
+      const lines = [
+        `Name: ${row.name}`,
+        `Phone: ${row.phone}`,
+        row.email ? `Email: ${row.email}` : null,
+        row.suburb ? `Suburb: ${row.suburb}` : null,
+        row.load_size_guess ? `Load: ${row.load_size_guess}` : null,
+        row.preferred_date ? `Preferred date: ${row.preferred_date}` : null,
+        photo_paths.length ? `Photos: ${photo_paths.length} attached (view in dashboard)` : null,
+        row.message ? `\n${row.message}` : null,
+      ].filter(Boolean) as string[];
+      await sendEmail({
+        to,
+        subject: `New quote request: ${row.name}${row.suburb ? ` (${row.suburb})` : ""}`,
+        text: lines.join("\n"),
+        html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">${lines.map((l) => escapeHtml(l)).join("<br>")}<br><br><a href="${SITE_URL}/admin/quotes">Open in dashboard</a></div>`,
+        replyTo: row.email,
+      }).catch(() => null);
+    }
+  } catch (e) {
+    console.error("quote alert email failed (lead was saved)", e);
   }
 
   return { ok: `Thanks ${row.name.split(" ")[0]}! We've got your request and will call you back shortly.` };

@@ -174,4 +174,4 @@ export type QuoteRequest = Audit & {
   photo_paths: string[];
 };
 
-export type ActionResult = { error?: string; ok?: string } | undefined;
+export type ActionResult = { error?: string; ok?: string; fallback?: boolean } | undefined;

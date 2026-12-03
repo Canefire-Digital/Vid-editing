@@ -15,9 +15,11 @@ type Picked = { id: string; blob: Blob; url: string };
  * backend "app": saves to Supabase via a server action (normal mode).
  * backend "netlify": posts to Netlify Forms — used until Supabase is connected,
  * so the live site still captures leads.
+ * In "app" mode, if the database can't be reached the same request is re-sent to
+ * Netlify Forms automatically, so a lead is never lost.
  */
 export function QuoteForm({ backend = "app" }: { backend?: "app" | "netlify" }) {
-  const [state, dispatch, pending] = useActionState(backend === "netlify" ? submitToNetlify : submitQuoteAction, undefined);
+  const [state, dispatch, pending] = useActionState(backend === "netlify" ? submitToNetlify : submitWithFallback, undefined);
   const [, start] = useTransition();
   const [photos, setPhotos] = useState<Picked[]>([]);
   const [busy, setBusy] = useState(false);
@@ -178,6 +180,17 @@ export function QuoteForm({ backend = "app" }: { backend?: "app" | "netlify" }) 
         .</p>
     </form>
   );
+}
+
+async function submitWithFallback(prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  let res: ActionResult;
+  try {
+    res = await submitQuoteAction(prev, fd);
+  } catch {
+    // Server didn't answer (timeout, crash, offline blip): don't lose the lead.
+    return submitToNetlify(prev, fd);
+  }
+  return res?.fallback ? submitToNetlify(prev, fd) : res;
 }
 
 async function submitToNetlify(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
