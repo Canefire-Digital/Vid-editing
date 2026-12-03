@@ -96,10 +96,10 @@ export default async function LandingPage({ params }: PageProps<"/[slug]">) {
           </div>
           <div className="mx-auto max-w-7xl lg:px-4">
             <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-1.5 text-xs font-semibold text-white/70">
-              <Link href="/" className="hover:text-white">
+              <Link href="/" className="-my-2 inline-flex min-h-8 items-center hover:text-white">
                 Home
               </Link>
-              <ChevronRight size={14} />
+              <ChevronRight size={14} aria-hidden />
               <span className="text-white">{page.navLabel}</span>
             </nav>
             <Reveal className="max-w-3xl">
@@ -150,7 +150,7 @@ export default async function LandingPage({ params }: PageProps<"/[slug]">) {
                 </Reveal>
               ))}
             </div>
-            <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+            <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
               <Reveal>
                 <div className="glass-card rounded-3xl p-6">
                   <h2 className="font-display text-lg font-bold text-ocean">Load prices</h2>
@@ -187,7 +187,7 @@ export default async function LandingPage({ params }: PageProps<"/[slug]">) {
                   </ul>
                 </div>
               </Reveal>
-            </aside>
+            </div>
           </div>
         </section>
 

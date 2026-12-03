@@ -82,7 +82,16 @@ export function TrailerScene({
   const BED = { left: 4, width: 56, bottom: 30, height: 34 };
 
   return (
-    <div className="relative w-full overflow-hidden rounded-[1.25rem] bg-gradient-to-b from-sky-50 to-white" style={{ aspectRatio: "100 / 56" }}>
+    <div
+      role="img"
+      aria-label={
+        pieces.length
+          ? `Trailer${loads > 1 ? ` load ${loadNo} of ${loads}` : ""}: ${Math.round(fillPct)}% full, about ${Math.round(kg)} kg${payloadKg ? ` of ${payloadKg} kg payload` : ""}.`
+          : "Empty trailer. Add items to load it."
+      }
+      className="relative w-full overflow-hidden rounded-[1.25rem] bg-gradient-to-b from-sky-50 to-white"
+      style={{ aspectRatio: "100 / 56" }}
+    >
       {/* sky + ground */}
       <div className="absolute inset-x-0 bottom-0 h-[22%] bg-gradient-to-b from-slate-200 to-slate-300" />
       <div className="absolute inset-x-0 bottom-[20%] h-[2%] bg-slate-400/40" />
@@ -99,19 +108,28 @@ export function TrailerScene({
           className="absolute rounded-t-md border-2 border-ocean/70 bg-[repeating-linear-gradient(90deg,rgb(11_37_69/0.06)_0_2px,transparent_2px_14px),repeating-linear-gradient(0deg,rgb(11_37_69/0.06)_0_2px,transparent_2px_14px)]"
           style={{ left: `${BED.left}%`, width: `${BED.width}%`, bottom: `${BED.bottom}%`, height: `${BED.height}%` }}
         />
-        {/* items */}
-        <div className="absolute" style={{ left: `${BED.left}%`, width: `${BED.width}%`, bottom: `${BED.bottom}%`, height: `${BED.height}%` }}>
+        {/* items: positioned with the `translate` property in container units, so re-packing slides on the
+            GPU (no layout per frame); one shared shadow instead of one filter per item */}
+        <div
+          className="absolute"
+          style={{
+            left: `${BED.left}%`,
+            width: `${BED.width}%`,
+            bottom: `${BED.bottom}%`,
+            height: `${BED.height}%`,
+            containerType: "size",
+            filter: "drop-shadow(0 2px 2px rgb(11 37 69 / 0.25))",
+          }}
+        >
           {placed.map((p) => (
             <div
               key={p.key}
               title={p.label}
-              className="wjr-drop absolute transition-all duration-500 ease-out"
+              className="wjr-drop absolute bottom-0 left-0 transition-[translate] duration-500 ease-out motion-reduce:transition-none"
               style={{
-                left: `${(p.x / trailer.lengthM) * 100}%`,
                 width: `${(p.w / trailer.lengthM) * 100}%`,
-                bottom: `${(p.y / trailer.heightM) * 100}%`,
                 height: `${(p.h / trailer.heightM) * 100}%`,
-                filter: "drop-shadow(0 2px 2px rgb(11 37 69 / 0.25))",
+                translate: `${(p.x / trailer.lengthM) * 100}cqw ${-(p.y / trailer.heightM) * 100}cqh`,
               }}
             >
               {p.rotated ? (
@@ -171,7 +189,7 @@ export function TrailerScene({
       <Wheel leftPct={90} size={8.5} />
 
       {/* payload gauge */}
-      <div className="absolute right-[3%] top-[5%] w-[34%] rounded-xl bg-white/90 p-[1.6%] shadow-sm backdrop-blur">
+      <div className="absolute right-[3%] top-[5%] w-[34%] rounded-xl bg-white/95 p-[1.6%] shadow-sm">
         <div className="flex items-baseline justify-between text-[clamp(9px,1.5vw,12px)] font-bold text-ocean">
           <span>Weight</span>
           <span className="tabular-nums">
@@ -180,7 +198,10 @@ export function TrailerScene({
         </div>
         {payloadKg && (
           <div className="mt-1 h-[clamp(5px,1vw,8px)] overflow-hidden rounded-full bg-slate-200">
-            <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${Math.min(100, weightRatio * 100)}%`, background: gaugeTone }} />
+            <div
+              className="h-full origin-left rounded-full transition-[transform,background-color] duration-700 ease-out"
+              style={{ transform: `scaleX(${Math.min(1, weightRatio)})`, background: gaugeTone }}
+            />
           </div>
         )}
       </div>

@@ -104,9 +104,10 @@ export async function saveProfileAction(_prev: ActionResult, fd: FormData): Prom
 export async function changePasswordAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase } = await getTeam();
   const pw = String(fd.get("password") ?? "");
-  if (pw.length < 10) return { error: "Use at least 10 characters." };
+  if (pw.length < 10 || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/\d/.test(pw))
+    return { error: "Use at least 10 characters, with an upper-case letter, a lower-case letter and a number." };
   if (pw !== String(fd.get("confirm") ?? "")) return { error: "Passwords don't match." };
   const { error } = await supabase.auth.updateUser({ password: pw });
-  if (error) return { error: error.message };
+  if (error) return { error: error.code === "same_password" ? "That's already your password — pick a new one." : error.message };
   return { ok: "Password changed." };
 }

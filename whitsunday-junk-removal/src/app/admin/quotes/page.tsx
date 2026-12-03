@@ -5,7 +5,7 @@ import { Badge, Card, Empty, PageHeader } from "@/components/admin/ui";
 import { getTeam, nameOf } from "@/lib/auth";
 import { dateTime, dmy } from "@/lib/format";
 import type { QuoteRequest } from "@/lib/types";
-import { setQuoteStatusAction } from "./actions";
+import { deleteQuoteAction, setQuoteStatusAction } from "./actions";
 
 export const metadata = { title: "Quote requests" };
 
@@ -111,6 +111,16 @@ export default async function QuotesPage({ searchParams }: PageProps<"/admin/quo
                       Mark {s}
                     </ActionButton>
                   ))}
+                <span className="ml-auto">
+                  <ActionButton
+                    action={deleteQuoteAction}
+                    fields={{ id: r.id }}
+                    confirm={`Permanently delete ${r.name}'s quote request and photos? This can't be undone.`}
+                    className="btn btn-ghost btn-sm text-red-700 hover:border-red-300"
+                  >
+                    Delete
+                  </ActionButton>
+                </span>
               </div>
             </Card>
           ))}

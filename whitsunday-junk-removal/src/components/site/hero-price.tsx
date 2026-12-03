@@ -40,7 +40,7 @@ export function HeroPrice({ prices, capacityM3 }: { prices: Prices; capacityM3: 
         <p className="max-w-[12rem] text-right text-xs text-white/70">{step.hint}</p>
       </div>
 
-      <label className="mt-4 block">
+      <label className="mt-3 block">
         <span className="sr-only">Load size</span>
         <input
           type="range"
@@ -54,9 +54,15 @@ export function HeroPrice({ prices, capacityM3 }: { prices: Prices; capacityM3: 
           aria-valuetext={`${step.label}, ${aud(prices[step.key], true)}`}
         />
       </label>
-      <div className="mt-2 grid grid-cols-4 text-center text-[11px] font-semibold text-white/60">
+      <div className="mt-1 grid grid-cols-4 gap-1 text-center text-xs font-semibold text-white/70">
         {STEPS.map((s, k) => (
-          <button key={s.key} type="button" onClick={() => setI(k)} className={k === i ? "text-sun" : "hover:text-white"}>
+          <button
+            key={s.key}
+            type="button"
+            onClick={() => setI(k)}
+            aria-pressed={k === i}
+            className={`min-h-9 rounded-lg transition-colors ${k === i ? "bg-white/10 text-sun" : "hover:bg-white/5 hover:text-white"}`}
+          >
             {s.label.replace(" load", "")}
           </button>
         ))}

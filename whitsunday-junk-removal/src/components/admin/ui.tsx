@@ -112,16 +112,6 @@ export function Empty({ children, action }: { children: ReactNode; action?: Reac
   );
 }
 
-export function Field({ label, children, hint, className = "" }: { label: string; children: ReactNode; hint?: ReactNode; className?: string }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="label">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-    </label>
-  );
-}
-
 export function DefList({ items }: { items: [string, ReactNode][] }) {
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">

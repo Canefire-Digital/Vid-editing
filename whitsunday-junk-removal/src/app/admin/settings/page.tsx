@@ -162,7 +162,7 @@ export default async function SettingsPage() {
         <Card title="Change your password">
           <ActionForm action={changePasswordAction} submitLabel="Change password">
             <div className="grid gap-3">
-              <Input label="New password" name="password" value="" type="password" autoComplete="new-password" required minLength={10} />
+              <Input label="New password" name="password" value="" type="password" autoComplete="new-password" required minLength={10} hint="10+ characters, with upper case, lower case and a number." />
               <Input label="Confirm" name="confirm" value="" type="password" autoComplete="new-password" required />
             </div>
           </ActionForm>

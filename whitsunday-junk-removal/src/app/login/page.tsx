@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </div>
         </ActionForm>
         <div className="mt-5 text-center">
-          <Disclosure label="Forgot password?" buttonClassName="text-sm text-teal-700 hover:text-teal-800">
+          <Disclosure label="Forgot password?" buttonClassName="min-h-8 py-1 text-sm text-teal-700 hover:text-teal-800">
             <ActionForm action={sendPasswordReset} submitLabel="Email me a reset link" submitClassName="btn btn-ghost btn-sm w-full">
               <input className="input" type="email" name="email" placeholder="Your email" required />
             </ActionForm>

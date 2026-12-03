@@ -26,7 +26,7 @@ export function Reveal({ children, delay = 0, className = "", as: Tag = "div" }:
   return (
     <Tag
       ref={ref as never}
-      className={`transition-all duration-700 ease-out motion-reduce:transition-none ${shown ? "" : "reveal-pending"} ${className}`}
+      className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${shown ? "" : "reveal-pending"} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}

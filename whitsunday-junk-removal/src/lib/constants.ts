@@ -71,8 +71,3 @@ export function loadPrice(settings: Settings, size: LoadSize): number | null {
   }
 }
 
-export function defaultTerms(settings: Settings, type: ClientType): number {
-  if (type === "real_estate") return settings.terms_real_estate;
-  if (type === "commercial") return settings.terms_commercial;
-  return settings.terms_residential;
-}

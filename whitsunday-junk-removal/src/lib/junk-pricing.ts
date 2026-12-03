@@ -179,7 +179,7 @@ export const ITEMS: Item[] = [
   { id: "metalScrap", name: "Scrap metal (armful)", category: "reno", m3: 0.2, kg: 40, stream: "metal", sprite: "planks" },
 ];
 
-export const TIERS = [
+const TIERS = [
   { key: "quarter", label: "Quarter load", max: 0.25 },
   { key: "half", label: "Half load", max: 0.5 },
   { key: "three_quarter", label: "3/4 load", max: 0.75 },

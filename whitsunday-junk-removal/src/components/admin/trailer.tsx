@@ -120,7 +120,7 @@ function Wheel({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   );
 }
 
-export function initials(name: string): string {
+function initials(name: string): string {
   const words = name.replace(/[^a-z0-9 ]/gi, " ").split(/\s+/).filter(Boolean);
   if (words.length === 1) return words[0].slice(0, 5);
   return words.slice(0, 3).map((w) => w[0].toUpperCase()).join("");

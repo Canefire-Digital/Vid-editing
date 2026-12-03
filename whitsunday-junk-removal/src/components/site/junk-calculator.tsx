@@ -47,10 +47,12 @@ const cents = (n: number) => aud(n);
 
 export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
   const [tab, setTab] = useState<CategoryKey>("furniture");
-  // Order items were added, so new ones drop in on top
-  const [order, setOrder] = useState<string[]>([]);
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  // counts + the order items were first added (so new ones drop in on top), updated together
+  const [cart, setCart] = useState<{ counts: Record<string, number>; order: string[] }>({ counts: {}, order: [] });
+  const { counts, order } = cart;
   const [viewLoad, setViewLoad] = useState<number | null>(null);
+  // One polite announcement for screen readers instead of a live region per item
+  const [announce, setAnnounce] = useState("");
 
   const est = estimate(counts, pricing);
   const cap = trailerM3(pricing.trailer);
@@ -81,26 +83,21 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
 
   const bump = (id: string, d: number) => {
     setViewLoad(null);
-    setCounts((c) => {
-      const n = Math.max(0, Math.min(60, (c[id] ?? 0) + d));
-      const next = { ...c };
-      if (n) next[id] = n;
-      else delete next[id];
-      return next;
-    });
-    setOrder((o) => {
-      const has = o.includes(id);
-      const willHave = (counts[id] ?? 0) + d > 0;
-      if (willHave && !has) return [...o, id];
-      if (!willHave && has) return o.filter((x) => x !== id);
-      return o;
-    });
+    const next = { ...counts };
+    const n = Math.max(0, Math.min(60, (next[id] ?? 0) + d));
+    if (n) next[id] = n;
+    else delete next[id];
+    const has = order.includes(id);
+    const nextOrder = n && !has ? [...order, id] : !n && has ? order.filter((x) => x !== id) : order;
+    setCart({ counts: next, order: nextOrder });
+    const name = ITEMS.find((i) => i.id === id)?.name ?? "item";
+    setAnnounce(`${d > 0 ? "Added" : "Removed"} ${name}, ${n} in the trailer. Estimate ${money(estimate(next, pricing).total)}.`);
   };
 
   function reset() {
-    setCounts({});
-    setOrder([]);
+    setCart({ counts: {}, order: [] });
     setViewLoad(null);
+    setAnnounce("Trailer emptied.");
   }
 
   function book() {
@@ -116,10 +113,13 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
   const visible = ITEMS.filter((i) => i.category === tab);
 
   return (
-    <div className="glass-card shadow-lift rounded-[2rem] p-3 sm:p-6 lg:p-8">
+    <div className="calc-card shadow-lift rounded-[2rem] p-3 sm:p-6 lg:p-8">
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announce}
+      </p>
       <div className="grid gap-5 lg:grid-cols-[1fr_1fr] lg:gap-8">
         {/* ── Trailer scene (sticky on phones so you can watch it fill) ── */}
-        <div className="sticky top-16 z-10 -mx-3 bg-white/95 px-3 pb-2 pt-1 backdrop-blur sm:relative sm:top-0 sm:mx-0 sm:bg-transparent sm:p-0 lg:sticky lg:order-2 lg:top-24 lg:self-start">
+        <div className="sticky top-16 z-10 -mx-3 bg-white px-3 pb-2 pt-1 sm:relative sm:top-0 sm:mx-0 sm:bg-transparent sm:p-0 lg:sticky lg:order-2 lg:top-24 lg:self-start">
           <TrailerScene
             pieces={current.pieces}
             trailer={pricing.trailer}
@@ -132,8 +132,8 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
           {itemCount > 0 && (
             <div className={`pointer-events-none absolute left-[calc(0.75rem+3%)] rounded-xl bg-ocean px-3 py-1.5 text-white shadow-lg sm:left-[3%] lg:hidden ${loads.length > 1 ? "top-[calc(0.25rem+17%)]" : "top-[calc(0.25rem+5%)]"}`}>
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/70">Estimate</span>
-              <span key={est.total} className="wjr-pop block font-display text-xl font-extrabold">
-                <AnimatedNumber value={est.total} format={money} />
+              <span className="block font-display text-xl font-extrabold">
+                <AnimatedNumber value={est.total} format={money} pop />
               </span>
             </div>
           )}
@@ -144,7 +144,8 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
                   key={i}
                   type="button"
                   onClick={() => setViewLoad(i)}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition ${i === shownLoad ? "bg-ocean text-white" : "bg-paper text-ink-soft ring-1 ring-line hover:text-teal-700"}`}
+                  aria-pressed={i === shownLoad}
+                  className={`min-h-8 rounded-full px-3 py-1 text-xs font-bold transition ${i === shownLoad ? "bg-ocean text-white" : "bg-paper text-ink-soft ring-1 ring-line hover:text-teal-700"}`}
                 >
                   Load {i + 1} · {Math.round((l.m3 / cap) * 100)}%
                 </button>
@@ -155,7 +156,7 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
 
         {/* ── Item picker ── */}
         <div className="min-w-0 lg:order-1 lg:row-span-2">
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 sm:flex-wrap sm:overflow-visible" role="tablist" aria-label="Item categories">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 sm:flex-wrap sm:overflow-visible" role="group" aria-label="Item categories">
             {CATEGORIES.map((c) => {
               const Icon = ICONS[c.key];
               const n = ITEMS.filter((i) => i.category === c.key).reduce((a, i) => a + (counts[i.id] ?? 0), 0);
@@ -164,23 +165,26 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
                 <button
                   key={c.key}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => setTab(c.key)}
                   className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                     active ? "border-transparent bg-ocean text-white shadow-md" : "border-line bg-white text-ink-soft hover:border-teal-700 hover:text-teal-700"
                   }`}
                 >
-                  <Icon size={16} style={{ color: active ? "#fcd34d" : c.colour }} />
+                  <Icon size={16} aria-hidden style={{ color: active ? "#fcd34d" : c.colour }} />
                   {c.label}
-                  {n > 0 && <span className={`rounded-full px-1.5 text-xs ${active ? "bg-sun text-sun-ink" : "bg-teal-700 text-white"}`}>{n}</span>}
+                  {n > 0 && (
+                    <span className={`rounded-full px-1.5 text-xs ${active ? "bg-sun text-sun-ink" : "bg-teal-700 text-white"}`}>
+                      {n}
+                      <span className="sr-only"> added</span>
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
 
-          <div role="tabpanel" aria-label={`${CATEGORIES.find((c) => c.key === tab)?.label} items`}>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={`${CATEGORIES.find((c) => c.key === tab)?.label} items`}>
             {visible.map((item) => {
               const n = counts[item.id] ?? 0;
               const tipNote = item.each ? `${aud(pricing.eachFees[item.each], true)} tip fee` : pricing.tipRates[item.stream] === 0 ? "free at the tip" : null;
@@ -204,9 +208,10 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
                       aria-label={`Remove one ${item.name}`}
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-teal-700 disabled:opacity-30"
                     >
-                      <Minus size={16} />
+                      <Minus size={16} aria-hidden />
                     </button>
-                    <span className="w-6 text-center font-display text-lg font-bold tabular-nums" aria-live="polite">
+                    <span className="w-6 text-center font-display text-lg font-bold tabular-nums">
+                      <span className="sr-only">{item.name}: </span>
                       {n}
                     </span>
                     <button
@@ -215,14 +220,13 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
                       aria-label={`Add one ${item.name}`}
                       className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-700 text-white transition hover:bg-teal-800 active:scale-90"
                     >
-                      <Plus size={16} />
+                      <Plus size={16} aria-hidden />
                     </button>
                   </span>
                 </li>
               );
             })}
           </ul>
-          </div>
           <p className="mt-3 text-xs text-ink-soft">Can&apos;t see it? Add the closest match, or describe it in the quote form.</p>
         </div>
 
@@ -232,8 +236,8 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-ink-soft">How your price adds up</span>
               {itemCount > 0 && (
-                <button type="button" onClick={reset} className="flex items-center gap-1 text-xs font-semibold text-ink-soft hover:text-teal-700">
-                  <RotateCcw size={13} /> Start again
+                <button type="button" onClick={reset} className="-my-1.5 flex min-h-8 items-center gap-1 rounded-lg px-1.5 text-xs font-semibold text-ink-soft hover:text-teal-700">
+                  <RotateCcw size={13} aria-hidden /> Start again
                 </button>
               )}
             </div>
@@ -278,19 +282,19 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
                   </span>
                 )}
               </span>
-              <span key={est.total} className="wjr-pop font-display text-4xl font-extrabold tracking-tight text-ocean">
-                {itemCount ? <AnimatedNumber value={est.total} format={money} /> : "—"}
+              <span className="font-display text-4xl font-extrabold tracking-tight text-ocean">
+                {itemCount ? <AnimatedNumber value={est.total} format={money} pop /> : "—"}
               </span>
             </div>
 
             {overPayload && (
               <p className="mt-3 flex gap-2 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800">
-                <Scale size={15} className="mt-0.5 shrink-0" />
+                <Scale size={15} aria-hidden className="mt-0.5 shrink-0" />
                 About {Math.round(est.kg).toLocaleString()} kg is over our trailer&apos;s {payload?.toLocaleString()} kg legal payload, so it&apos;s {est.tripsByWeight} trips by weight. We&apos;ll confirm the price.
               </p>
             )}
             <button type="button" onClick={book} disabled={!itemCount} className="btn btn-sun mt-4 w-full text-base">
-              Book this load <ArrowRight size={18} />
+              Book this load <ArrowRight size={18} aria-hidden />
             </button>
             <p className="mt-2 text-center text-xs text-ink-soft">Estimate only — we confirm the exact price on site before lifting a thing.</p>
           </div>
