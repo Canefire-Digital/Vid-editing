@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { Sprite } from "@/lib/junk-pricing";
 import { SPRITE_ASPECT, SpriteArt } from "./item-sprites";
 
@@ -11,7 +12,7 @@ const COLS = 72;
 
 /**
  * Packs item drawings into a side view of the trailer (bottom-up, from the hitch
- * end). Each item's side area = its volume ÷ trailer width, so a full trailer
+ * end on the left). Each item's side area = its volume ÷ trailer width, so a full trailer
  * of items roughly fills the cage. Anything that doesn't fit is heaped on top.
  */
 function pack(pieces: Piece[], lengthM: number, widthM: number, heightM: number): Placed[] {
@@ -19,10 +20,10 @@ function pack(pieces: Piece[], lengthM: number, widthM: number, heightM: number)
   const colW = lengthM / COLS;
   const fit = (w: number) => {
     const span = Math.max(1, Math.ceil(w / colW));
-    // lowest spot; ties go to the hitch end (right)
-    let col = COLS - span;
+    // lowest spot; ties go to the hitch end (left, like the logo)
+    let col = 0;
     let y = Infinity;
-    for (let c = COLS - span; c >= 0; c--) {
+    for (let c = 0; c <= COLS - span; c++) {
       let top = 0;
       for (let k = c; k < c + span; k++) top = Math.max(top, sky[k]);
       if (top < y - 1e-6) {
@@ -78,8 +79,7 @@ export function TrailerScene({
   const sag = Math.min(1.15, weightRatio) * 2.2; // % of scene height
   const gaugeTone = weightRatio > 1 ? "#dc2626" : weightRatio > 0.85 ? "#f59e0b" : "#1a6a8f";
 
-  // Bed sits inside the scene at these percentages (scene is 100 × 56 units)
-  const BED = { left: 4, width: 56, bottom: 30, height: 34 };
+  const mesh = `wjr-mesh-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   return (
     <div
@@ -92,22 +92,19 @@ export function TrailerScene({
       className="relative w-full overflow-hidden rounded-[1.25rem] bg-gradient-to-b from-sky-50 to-white"
       style={{ aspectRatio: "100 / 56" }}
     >
-      {/* sky + ground */}
-      <div className="absolute inset-x-0 bottom-0 h-[22%] bg-gradient-to-b from-slate-200 to-slate-300" />
-      <div className="absolute inset-x-0 bottom-[20%] h-[2%] bg-slate-400/40" />
-      <div className="absolute bottom-[9%] left-0 right-0 flex gap-[4%] px-[2%] opacity-60">
-        {Array.from({ length: 9 }).map((_, i) => (
-          <span key={i} className="h-[3px] flex-1 rounded bg-white" />
-        ))}
-      </div>
-
       {/* trailer body (sags with weight) */}
       <div className="absolute inset-0 transition-transform duration-700 ease-out" style={{ transform: `translateY(${sag}%)` }}>
-        {/* cage back panel */}
-        <div
-          className="absolute rounded-t-md border-2 border-ocean/70 bg-[repeating-linear-gradient(90deg,rgb(11_37_69/0.06)_0_2px,transparent_2px_14px),repeating-linear-gradient(0deg,rgb(11_37_69/0.06)_0_2px,transparent_2px_14px)]"
-          style={{ left: `${BED.left}%`, width: `${BED.width}%`, bottom: `${BED.bottom}%`, height: `${BED.height}%` }}
-        />
+        {/* see-through mesh sides, behind the load */}
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 56" aria-hidden="true">
+          <defs>
+            <pattern id={mesh} width="1.8" height="1.8" patternUnits="userSpaceOnUse">
+              <path d="M1.8 0H0V1.8" fill="none" stroke="#0b2545" strokeOpacity=".18" strokeWidth=".16" />
+            </pattern>
+          </defs>
+          <rect x={BX} y={TOP} width={BW} height={BH} fill="#fff" fillOpacity=".6" />
+          <rect x={BX} y={TOP} width={BW} height={BH} fill={`url(#${mesh})`} />
+        </svg>
+
         {/* items: positioned with the `translate` property in container units, so re-packing slides on the
             GPU (no layout per frame); one shared shadow instead of one filter per item */}
         <div
@@ -143,50 +140,40 @@ export function TrailerScene({
             </div>
           ))}
         </div>
-        {/* cage front rails (drawn over the load) */}
-        <div className="pointer-events-none absolute" style={{ left: `${BED.left}%`, width: `${BED.width}%`, bottom: `${BED.bottom}%`, height: `${BED.height}%` }}>
-          <div className="absolute inset-x-0 top-0 h-[5%] rounded-sm bg-ocean" />
-          <div className="absolute inset-x-0 top-[48%] h-[3%] bg-ocean/40" />
-          {[0, 25, 50, 75, 100].map((x) => (
-            <div key={x} className="absolute top-0 h-full w-[1.4%] -translate-x-1/2 bg-ocean" style={{ left: `${x}%` }} />
-          ))}
-          {/* fill line */}
-          {fillPct > 0 && (
+
+        {/* frame, skirt, mudguard and drawbar: drawn over the load, in the logo's style */}
+        <TrailerFrame />
+
+        {/* fill line */}
+        {fillPct > 0 && (
+          <div className="pointer-events-none absolute" style={{ left: `${BED.left}%`, width: `${BED.width}%`, bottom: `${BED.bottom}%`, height: `${BED.height}%` }}>
             <div className="absolute inset-x-0 border-t-2 border-dashed border-sun transition-all duration-700" style={{ bottom: `${Math.min(100, fillPct)}%` }}>
               <span className="absolute -top-[1.35em] right-1 rounded bg-sun px-1.5 text-[clamp(9px,1.5vw,12px)] font-extrabold text-sun-ink">{Math.round(fillPct)}%</span>
             </div>
-          )}
-        </div>
-        {/* chassis + drawbar */}
-        <div className="absolute rounded-sm bg-slate-600" style={{ left: `${BED.left - 1}%`, width: `${BED.width + 2}%`, bottom: `${BED.bottom - 3.5}%`, height: "3.5%" }} />
-        <div className="absolute bg-slate-600" style={{ left: `${BED.left + BED.width}%`, width: "6%", bottom: `${BED.bottom - 2.6}%`, height: "1.8%" }} />
-        {/* mudguard */}
-        <div className="absolute rounded-t-full bg-slate-700" style={{ left: `${BED.left + BED.width / 2 - 9}%`, width: "18%", bottom: `${BED.bottom - 3.5}%`, height: "6%" }} />
+          </div>
+        )}
       </div>
 
-      {/* trailer wheels (tandem) — don't sag */}
-      {[BED.left + BED.width / 2 - 3.8, BED.left + BED.width / 2 + 3.8].map((x) => (
-        <Wheel key={x} leftPct={x} size={7.2} />
-      ))}
-
-      {/* ute */}
-      <svg className="absolute" style={{ left: "62%", bottom: "17%", width: "36%" }} viewBox="0 0 160 70" aria-hidden="true">
+      {/* wheels + ground line: these don't sag */}
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 56" aria-hidden="true">
         <defs>
-          <linearGradient id="scene-ute" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#cbd5e1" />
+          <linearGradient id={`${mesh}-ground`} x1="0" x2="1">
+            <stop offset="0" stopColor="#1f7aa3" stopOpacity="0" />
+            <stop offset=".2" stopColor="#1f7aa3" />
+            <stop offset=".8" stopColor="#1f7aa3" />
+            <stop offset="1" stopColor="#1f7aa3" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <rect x="2" y="26" width="62" height="24" rx="3" fill="url(#scene-ute)" stroke="#0b2545" strokeWidth="1.5" />
-        <path d="M64 50 V 22 Q 64 10 76 9 L 96 8 Q 106 8 112 16 L 124 32 L 146 36 Q 156 38 156 48 V 50 Z" fill="url(#scene-ute)" stroke="#0b2545" strokeWidth="1.5" />
-        <path d="M72 30 V 18 Q 72 14 78 14 L 95 13 Q 101 13 104 18 L 113 30 Z" fill="#0b2545" opacity="0.85" />
-        <rect x="150" y="40" width="7" height="5" rx="2" fill="#fbbf24" />
-        <rect x="0" y="30" width="4" height="8" rx="1" fill="#ef4444" />
-        <rect x="0" y="48" width="158" height="6" rx="2" fill="#334155" />
-        <text x="30" y="42" fontSize="8" fontWeight="800" fill="#1a6a8f" textAnchor="middle">WJR</text>
+        <rect x="2" y={GROUND} width="94" height=".8" rx=".4" fill={`url(#${mesh}-ground)`} />
+        {WHEELS.map((cx) => (
+          <g key={cx}>
+            <circle cx={cx} cy={AXLE} r={WHEEL_R + 0.7} fill="#fff" />
+            <circle cx={cx} cy={AXLE} r={WHEEL_R} fill={INK} />
+            <circle cx={cx} cy={AXLE} r={WHEEL_R * 0.52} fill="none" stroke="#fff" strokeWidth=".75" />
+            <circle cx={cx} cy={AXLE} r={WHEEL_R * 0.2} fill="#fff" />
+          </g>
+        ))}
       </svg>
-      <Wheel leftPct={68} size={8.5} />
-      <Wheel leftPct={90} size={8.5} />
 
       {/* payload gauge */}
       <div className="absolute right-[3%] top-[5%] w-[34%] rounded-xl bg-white/95 p-[1.6%] shadow-sm">
@@ -206,26 +193,90 @@ export function TrailerScene({
         )}
       </div>
       {loads > 1 && (
-        <div className="absolute left-[3%] top-[5%] rounded-full bg-ocean px-3 py-1 text-[clamp(9px,1.5vw,12px)] font-bold text-white">
+        <div className="absolute bottom-[3%] right-[3%] rounded-full bg-ocean px-3 py-1 text-[clamp(9px,1.5vw,12px)] font-bold text-white">
           Load {loadNo} of {loads}
         </div>
       )}
       {pieces.length === 0 && (
-        <div className="absolute left-[4%] top-[34%] w-[56%] text-center text-[clamp(11px,1.8vw,15px)] font-semibold text-ink-soft">
-          Tap + on your items to load the trailer
+        <div className="absolute left-[17%] top-[45%] flex w-[60%] justify-center">
+          <span className="rounded-full bg-white/95 px-3 py-1 text-center text-[clamp(11px,1.8vw,15px)] font-semibold text-ink-soft shadow-sm">Tap + on your items to load the trailer</span>
         </div>
       )}
     </div>
   );
 }
 
-function Wheel({ leftPct, size }: { leftPct: number; size: number }) {
+// ---- Trailer drawing (scene is 100 × 56 units; the bed percentages below match it) ----
+const INK = "#0b0d10";
+const BED = { left: 17, width: 60, bottom: 30, height: 36 }; // % of the scene (top band left clear for the price badge)
+const BX = BED.left;
+const BW = BED.width;
+const BOT = 56 * (1 - BED.bottom / 100); // bed floor (y, units)
+const TOP = 56 * (1 - (BED.bottom + BED.height) / 100);
+const BH = BOT - TOP;
+const SKIRT = 4.4; // solid lower panel
+const WHEEL_R = 4.3;
+const AXLE = 45.2;
+const GROUND = AXLE + WHEEL_R + 0.1;
+const MID = BX + BW / 2;
+const TIP = BX - 12; // front of the drawbar
+const WHEELS = [MID - 4.8, MID + 4.8];
+
+// Recycle mark (lucide "recycle", 24×24 stroke paths)
+const RECYCLE = [
+  "M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5",
+  "M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12",
+  "m14 16-3 3 3 3",
+  "M8.293 13.596 7.196 9.5 3.1 10.598",
+  "m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843",
+  "m13.378 9.633 4.096 1.098 1.097-4.096",
+];
+
+function TrailerFrame() {
+  const posts = [0, 1 / 3, 2 / 3, 1].map((f) => BX + BW * f);
+  const guardL = WHEELS[0] - WHEEL_R - 1.6;
+  const guardR = WHEELS[1] + WHEEL_R + 1.6;
   return (
-    <div
-      className="absolute -translate-x-1/2 rounded-full border-[3px] border-slate-700 bg-slate-900"
-      style={{ left: `${leftPct}%`, bottom: "14%", width: `${size}%`, aspectRatio: "1" }}
-    >
-      <div className="absolute inset-[28%] rounded-full bg-slate-400" />
-    </div>
+    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 56" aria-hidden="true">
+      {/* drawbar (A-frame, side view), coupling and jack stand */}
+      <path d={`M${BX} ${BOT + 1.2} L${TIP} ${BOT + 2.5} L${TIP} ${BOT + 3.7} L${BX} ${BOT + 3.8} Z`} fill={INK} />
+      <rect x={TIP - 2.6} y={BOT + 2.2} width="3" height="1.9" rx=".8" fill="#fff" stroke={INK} strokeWidth=".7" />
+      <rect x={TIP + 2.2} y={BOT - 1.6} width="1.1" height={GROUND - BOT + 1.2} fill={INK} />
+      <rect x={TIP + 1.3} y={BOT - 2.2} width="2.9" height=".9" rx=".3" fill={INK} />
+      <rect x={TIP + 0.9} y={GROUND - 0.8} width="3.7" height=".9" rx=".3" fill={INK} />
+      {/* toolbox on the drawbar */}
+      <rect x={BX - 5.6} y={BOT - 3.6} width="4.6" height="4.6" rx=".5" fill="#fff" stroke={INK} strokeWidth=".75" />
+      <path d={`M${BX - 4.8} ${BOT - 1.6}h3`} stroke={INK} strokeWidth=".5" strokeLinecap="round" />
+
+      {/* rear gate latches */}
+      {[TOP + BH * 0.22, TOP + BH * 0.68].map((y) => (
+        <rect key={y} x={BX + BW + 0.4} y={y} width="2" height="1.4" rx=".35" fill={INK} />
+      ))}
+
+      {/* corner + panel posts, top rail and a thin middle rail (mesh stays see-through) */}
+      <rect x={BX} y={TOP + BH * 0.5 - 0.25} width={BW} height=".5" fill={INK} fillOpacity=".55" />
+      {posts.map((x, i) => {
+        const w = i === 0 || i === posts.length - 1 ? 1.7 : 1.1;
+        return <rect key={x} x={x - w / 2} y={TOP} width={w} height={BH} fill={INK} />;
+      })}
+      <rect x={BX - 1} y={TOP - 1.3} width={BW + 2} height="2.6" rx=".5" fill={INK} />
+      <rect x={BX} y={TOP - 0.15} width={BW} height=".32" fill="#fff" fillOpacity=".85" />
+
+      {/* solid lower skirt with a white pinstripe and the recycle mark */}
+      <rect x={BX - 1} y={BOT} width={BW + 2} height={SKIRT} rx=".5" fill={INK} />
+      <rect x={BX + 0.6} y={BOT + 0.7} width={BW - 1.2} height=".3" fill="#fff" fillOpacity=".85" />
+      <g transform={`translate(${BX + BW * 0.17 - 1.75} ${BOT + 1.25}) scale(${3.5 / 24})`} fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        {RECYCLE.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+
+      {/* mudguard arch over the tandem wheels */}
+      <path
+        d={`M${guardL} ${AXLE} V${BOT + 3} Q${guardL} ${BOT + 0.2} ${guardL + 3} ${BOT + 0.2} H${guardR - 3} Q${guardR} ${BOT + 0.2} ${guardR} ${BOT + 3} V${AXLE} Z`}
+        fill={INK}
+      />
+      <rect x={BX - 1} y={BOT + SKIRT - 0.2} width={BW + 2} height=".9" rx=".3" fill={INK} />
+    </svg>
   );
 }

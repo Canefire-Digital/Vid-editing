@@ -130,7 +130,7 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
             loads={loads.length}
           />
           {itemCount > 0 && (
-            <div className={`pointer-events-none absolute left-[calc(0.75rem+3%)] rounded-xl bg-ocean px-3 py-1.5 text-white shadow-lg sm:left-[3%] lg:hidden ${loads.length > 1 ? "top-[calc(0.25rem+17%)]" : "top-[calc(0.25rem+5%)]"}`}>
+            <div className={`pointer-events-none absolute left-[calc(0.75rem+3%)] rounded-xl bg-ocean px-3 py-1.5 text-white shadow-lg sm:left-[3%] lg:hidden top-[calc(0.25rem+5%)]`}>
               <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/70">Estimate</span>
               <span className="block font-display text-xl font-extrabold">
                 <AnimatedNumber value={est.total} format={money} pop />
