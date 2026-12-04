@@ -40,7 +40,7 @@ Next.js 16 · Supabase (database, logins, photo/receipt storage) · Netlify · R
    | `SUPABASE_SECRET_KEY` | from Supabase — **never** share or commit this |
    | `NEXT_PUBLIC_SITE_URL` | `https://yourdomain.com.au` (no trailing slash) |
    | `RESEND_API_KEY` | from Resend (step 4) |
-   | `EMAIL_FROM` | `Whitsunday Junk Removal <accounts@yourdomain.com.au>` |
+   | `EMAIL_FROM` | `Whitsunday Junk Removal <info@whitsundayjunkremoval.com>` |
 
 4. Deploy.
 

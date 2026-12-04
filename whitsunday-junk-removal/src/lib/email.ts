@@ -15,19 +15,27 @@ export async function sendEmail(opts: {
   const from = process.env.EMAIL_FROM;
   if (!key || !from) return "Email isn't set up yet: add RESEND_API_KEY and EMAIL_FROM in Netlify environment variables.";
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: opts.to,
-      subject: opts.subject,
-      html: opts.html,
-      text: opts.text,
-      reply_to: opts.replyTo || undefined,
-      attachments: opts.attachments?.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })),
-    }),
-  });
+  let res: Response;
+  try {
+    res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      // Never let a slow email provider hold up a quote or invoice
+      signal: AbortSignal.timeout(10_000),
+      body: JSON.stringify({
+        from,
+        to: opts.to,
+        subject: opts.subject,
+        html: opts.html,
+        text: opts.text,
+        reply_to: opts.replyTo || undefined,
+        attachments: opts.attachments?.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })),
+      }),
+    });
+  } catch (e) {
+    const timedOut = e instanceof Error && e.name === "TimeoutError";
+    return `Email failed: ${timedOut ? "Resend didn't respond in time" : "couldn't reach Resend"}`;
+  }
   if (!res.ok) {
     const body = await res.text();
     return `Email failed (${res.status}): ${body.slice(0, 300)}`;
