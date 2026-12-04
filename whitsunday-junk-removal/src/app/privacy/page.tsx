@@ -10,12 +10,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "3 December 2026";
+const UPDATED = "4 December 2026";
 
 const PROVIDERS = [
   { name: "Supabase", does: "Our database and file storage: quote requests, photos, jobs, invoices and payments", where: "Sydney, Australia" },
   { name: "Netlify", does: "Hosts this website. Also holds a backup copy of a quote request if our database can't be reached when you send it", where: "United States" },
-  { name: "Resend", does: "Sends our emails, such as quote alerts to us and invoices to you", where: "United States" },
+  { name: "Resend", does: "Sends our emails, such as quote alerts to us and invoices to you", where: "United States company, sending from Japan" },
 ];
 
 export default async function PrivacyPage() {
@@ -137,8 +137,8 @@ export default async function PrivacyPage() {
             </table>
           </div>
           <p>
-            Because Netlify and Resend are based in the United States, some of your information (such as a quote request or an invoice email) may be
-            handled overseas. We choose established providers that protect data with encryption and strict access controls.
+            Because Netlify and Resend are based in the United States, and Resend sends our emails from Japan, some of your information (such as a
+            quote request or an invoice email) may be handled overseas. We choose established providers that protect data with encryption and strict access controls.
           </p>
 
           <h2>How we keep it safe</h2>
