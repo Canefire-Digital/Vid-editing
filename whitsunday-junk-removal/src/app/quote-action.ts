@@ -90,13 +90,14 @@ export async function submitQuoteAction(_prev: ActionResult, fd: FormData): Prom
         photo_paths.length ? `Photos: ${photo_paths.length} attached (view in dashboard)` : null,
         row.message ? `\n${row.message}` : null,
       ].filter(Boolean) as string[];
-      await sendEmail({
+      const failed = await sendEmail({
         to,
         subject: `New quote request: ${row.name}${row.suburb ? ` (${row.suburb})` : ""}`,
         text: lines.join("\n"),
         html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">${lines.map((l) => escapeHtml(l)).join("<br>")}<br><br><a href="${SITE_URL}/admin/quotes">Open in dashboard</a></div>`,
         replyTo: row.email,
-      }).catch(() => null);
+      });
+      if (failed) console.error("quote alert email failed (lead was saved):", failed);
     }
   } catch (e) {
     console.error("quote alert email failed (lead was saved)", e);
