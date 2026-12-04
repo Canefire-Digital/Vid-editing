@@ -5,7 +5,7 @@ import { LOGO_LIGHT_PNG, LOGO_RATIO } from "./logo";
 import type { InvoiceItem, InvoiceSummary, Payment, Settings } from "../types";
 
 const NAVY = "#081426";
-const TEAL = "#0d9488";
+const TEAL = "#1f7aa3";
 const MUTED = "#5b6b80";
 
 const s = StyleSheet.create({
@@ -28,7 +28,7 @@ const s = StyleSheet.create({
   totalLine: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 },
   grand: { flexDirection: "row", justifyContent: "space-between", marginTop: 4, paddingTop: 8, borderTopWidth: 1.5, borderTopColor: NAVY },
   grandText: { fontSize: 13, fontFamily: "Helvetica-Bold", color: NAVY },
-  payBox: { marginTop: 26, padding: 14, backgroundColor: "#f0fdfa", borderLeftWidth: 3, borderLeftColor: TEAL },
+  payBox: { marginTop: 26, padding: 14, backgroundColor: "#eff7fb", borderLeftWidth: 3, borderLeftColor: TEAL },
   stamp: { fontSize: 26, fontFamily: "Helvetica-Bold", color: TEAL, opacity: 0.85 },
   footer: { position: "absolute", bottom: 28, left: 40, right: 40, textAlign: "center", fontSize: 8, color: MUTED },
 });

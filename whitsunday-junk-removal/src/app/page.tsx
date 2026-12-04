@@ -112,7 +112,7 @@ export default async function HomePage() {
         {/* ───────── HERO ───────── */}
         <section className="ocean relative isolate overflow-hidden px-4 pb-20 pt-24 text-white md:pb-40 md:pt-32" aria-labelledby="hero-heading">
           <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-            <div className="animate-drift absolute -left-1/4 -top-1/3 h-[56rem] w-[56rem] rounded-full opacity-50 blur-3xl" style={{ background: "radial-gradient(circle, rgb(45 212 191 / 0.55), transparent 65%)" }} />
+            <div className="animate-drift absolute -left-1/4 -top-1/3 h-[56rem] w-[56rem] rounded-full opacity-50 blur-3xl" style={{ background: "radial-gradient(circle, rgb(69 173 224 / 0.55), transparent 65%)" }} />
             <div className="animate-drift-slow absolute -bottom-1/2 -right-1/4 h-[48rem] w-[48rem] rounded-full opacity-35 blur-3xl" style={{ background: "radial-gradient(circle, rgb(252 211 77 / 0.5), transparent 65%)" }} />
             <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_30%_40%,black_30%,transparent_75%)]" />
           </div>
@@ -297,7 +297,7 @@ export default async function HomePage() {
                 <details key={f.q} className="glass-card group rounded-2xl px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ocean">
                     {f.q}
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e8f4f3] text-teal-700 transition group-open:rotate-45">+</span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e5f1f8] text-teal-700 transition group-open:rotate-45">+</span>
                   </summary>
                   <p className="mt-2 text-ink-soft">{f.a}</p>
                 </details>

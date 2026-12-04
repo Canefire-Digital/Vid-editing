@@ -55,7 +55,7 @@ export default async function PrivacyPage() {
         </p>
 
         <div className="mt-8 space-y-4 leading-relaxed text-ink-soft [&_h2]:mb-2 [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ocean [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_ul]:space-y-1.5">
-          <p className="rounded-2xl bg-[#eef8f6] p-4 text-ink">
+          <p className="rounded-2xl bg-[#eef6fa] p-4 text-ink">
             <strong>The short version:</strong> we only collect what we need to quote and do your job. We don&apos;t sell or share your details for
             marketing, and we don&apos;t use tracking or advertising cookies. You can ask us to see, fix or delete your information at any time.
           </p>

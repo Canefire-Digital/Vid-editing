@@ -74,7 +74,7 @@ export function weekStart(iso: string): string {
 
 // Distinct, readable on navy. Fill + text colour.
 export const SEGMENT_COLOURS = [
-  { fill: "#0f766e", text: "#ffffff" },
+  { fill: "#1a6a8f", text: "#ffffff" },
   { fill: "#0ea5e9", text: "#ffffff" },
   { fill: "#7c3aed", text: "#ffffff" },
   { fill: "#fbbf24", text: "#451a03" },

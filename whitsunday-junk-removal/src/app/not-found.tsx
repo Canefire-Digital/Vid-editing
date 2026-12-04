@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 
 export default function NotFound() {
   return (
-    <main id="main" className="flex min-h-dvh flex-col items-center justify-center bg-[#f6fbfa] px-4 py-16 text-center">
+    <main id="main" className="flex min-h-dvh flex-col items-center justify-center bg-[#f5f9fc] px-4 py-16 text-center">
       <Link href="/" aria-label="Whitsunday Junk Removal home">
         <Wordmark />
       </Link>

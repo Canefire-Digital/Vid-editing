@@ -97,7 +97,7 @@ export function TrailerGraphic({
         </g>
 
         {/* capacity readout */}
-        <text x={bedX} y="22" fontSize="12" fontWeight="700" fill="#0f766e">
+        <text x={bedX} y="22" fontSize="12" fontWeight="700" fill="#1a6a8f">
           {total > 1 ? `Tip run ${index + 1} of ${total} · ` : ""}
           {Math.round(trip.used * 100)}% full
         </text>

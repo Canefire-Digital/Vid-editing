@@ -76,7 +76,7 @@ export function TrailerScene({
   const placed = pack(pieces, trailer.lengthM, trailer.widthM, trailer.heightM);
   const weightRatio = payloadKg ? kg / payloadKg : 0;
   const sag = Math.min(1.15, weightRatio) * 2.2; // % of scene height
-  const gaugeTone = weightRatio > 1 ? "#dc2626" : weightRatio > 0.85 ? "#f59e0b" : "#0f766e";
+  const gaugeTone = weightRatio > 1 ? "#dc2626" : weightRatio > 0.85 ? "#f59e0b" : "#1a6a8f";
 
   // Bed sits inside the scene at these percentages (scene is 100 × 56 units)
   const BED = { left: 4, width: 56, bottom: 30, height: 34 };
@@ -183,7 +183,7 @@ export function TrailerScene({
         <rect x="150" y="40" width="7" height="5" rx="2" fill="#fbbf24" />
         <rect x="0" y="30" width="4" height="8" rx="1" fill="#ef4444" />
         <rect x="0" y="48" width="158" height="6" rx="2" fill="#334155" />
-        <text x="30" y="42" fontSize="8" fontWeight="800" fill="#0f766e" textAnchor="middle">WJR</text>
+        <text x="30" y="42" fontSize="8" fontWeight="800" fill="#1a6a8f" textAnchor="middle">WJR</text>
       </svg>
       <Wheel leftPct={68} size={8.5} />
       <Wheel leftPct={90} size={8.5} />

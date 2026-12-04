@@ -6,7 +6,7 @@ import type { FyReport } from "../report";
 import type { Profile, Settings } from "../types";
 
 const NAVY = "#081426";
-const TEAL = "#0d9488";
+const TEAL = "#1f7aa3";
 const MUTED = "#5b6b80";
 
 const s = StyleSheet.create({
@@ -21,7 +21,7 @@ const s = StyleSheet.create({
   date: { width: 62, paddingHorizontal: 4 },
   bold: { fontFamily: "Helvetica-Bold" },
   kpis: { flexDirection: "row", gap: 8, marginTop: 14 },
-  kpi: { flex: 1, padding: 10, backgroundColor: "#f0fdfa", borderLeftWidth: 3, borderLeftColor: TEAL },
+  kpi: { flex: 1, padding: 10, backgroundColor: "#eff7fb", borderLeftWidth: 3, borderLeftColor: TEAL },
   kpiLabel: { fontSize: 7.5, color: MUTED, textTransform: "uppercase", letterSpacing: 0.8 },
   kpiValue: { fontSize: 14, fontFamily: "Helvetica-Bold", color: NAVY, marginTop: 3 },
   footer: { position: "absolute", bottom: 24, left: 40, right: 40, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: MUTED },

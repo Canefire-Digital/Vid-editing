@@ -86,7 +86,7 @@ export const DEFAULT_DISCOUNT = 50;
 export type CategoryKey = "furniture" | "appliances" | "garden" | "boxes" | "reno";
 
 export const CATEGORIES: { key: CategoryKey; label: string; colour: string }[] = [
-  { key: "furniture", label: "Furniture", colour: "#0f766e" },
+  { key: "furniture", label: "Furniture", colour: "#1a6a8f" },
   { key: "appliances", label: "Appliances", colour: "#0ea5e9" },
   { key: "garden", label: "Garden & outdoor", colour: "#65a30d" },
   { key: "boxes", label: "Boxes & bags", colour: "#d97706" },

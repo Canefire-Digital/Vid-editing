@@ -79,7 +79,7 @@ export function QuoteForm({ backend = "app" }: { backend?: "app" | "netlify" }) 
     >
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       {prefilled && (
-        <p className="rounded-xl bg-[#eef8f6] px-3 py-2 text-sm font-medium text-teal-800 sm:col-span-2">
+        <p className="rounded-xl bg-[#eef6fa] px-3 py-2 text-sm font-medium text-teal-800 sm:col-span-2">
           ✓ Your items and estimate are filled in below — just add your details.
         </p>
       )}
@@ -156,7 +156,7 @@ export function QuoteForm({ backend = "app" }: { backend?: "app" | "netlify" }) 
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={busy}
-              className="flex h-20 min-w-20 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-teal-700/40 bg-[#eef8f6] px-3 text-xs font-semibold text-teal-800 transition hover:bg-[#e0f2ef]"
+              className="flex h-20 min-w-20 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-teal-700/40 bg-[#eef6fa] px-3 text-xs font-semibold text-teal-800 transition hover:bg-[#e0f2ef]"
             >
               <Camera size={20} />
               {busy ? "Adding…" : photos.length ? "Add more" : "Add photos"}

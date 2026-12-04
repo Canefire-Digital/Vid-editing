@@ -19,7 +19,7 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "radial-gradient(circle at 15% 10%, #0f766e 0%, #081426 45%, #050d1a 100%)",
+          background: "radial-gradient(circle at 15% 10%, #1a6a8f 0%, #081426 45%, #050d1a 100%)",
           color: "white",
           fontFamily: "sans-serif",
         }}
@@ -27,11 +27,11 @@ export default async function OpengraphImage() {
         <img src={`data:image/svg+xml;base64,${logo.toString("base64")}`} width={530} height={100} alt="" />
         <div style={{ display: "flex", flexDirection: "column" }}>
           <span style={{ fontSize: 86, fontWeight: 800, lineHeight: 1.02 }}>Junk gone.</span>
-          <span style={{ fontSize: 86, fontWeight: 800, lineHeight: 1.02, color: "#5eead4" }}>Without lifting a finger.</span>
+          <span style={{ fontSize: 86, fontWeight: 800, lineHeight: 1.02, color: "#7cc8e8" }}>Without lifting a finger.</span>
         </div>
         <div style={{ display: "flex", gap: 18, fontSize: 30, color: "rgba(255,255,255,0.8)" }}>
           <span>Airlie Beach · Cannonvale · Proserpine</span>
-          <span style={{ color: "#5eead4" }}>· Free quotes</span>
+          <span style={{ color: "#7cc8e8" }}>· Free quotes</span>
         </div>
       </div>
     ),

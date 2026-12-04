@@ -191,7 +191,7 @@ export function JunkCalculator({ pricing }: { pricing: PricingConfig }) {
               return (
                 <li
                   key={item.id}
-                  className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition ${n ? "border-teal-700/40 bg-[#eef8f6]" : "border-line bg-white"}`}
+                  className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition ${n ? "border-teal-700/40 bg-[#eef6fa]" : "border-line bg-white"}`}
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-ink">{item.name}</span>
