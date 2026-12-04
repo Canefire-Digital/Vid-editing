@@ -21,6 +21,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 const NAV = [
   { href: "/admin", label: "Home", icon: Home },
@@ -175,19 +176,5 @@ function Tab({ href, label, icon: Icon, active }: { href: string; label: string;
 }
 
 export function Logo({ small = false }: { small?: boolean }) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <span className={`flex items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-aqua-400 text-ocean ${small ? "h-8 w-8" : "h-9 w-9"}`}>
-        <svg viewBox="0 0 24 24" className={small ? "h-5 w-5" : "h-5.5 w-5.5"} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" />
-          <circle cx="7" cy="17.5" r="1.8" />
-          <circle cx="17" cy="17.5" r="1.8" />
-        </svg>
-      </span>
-      <span className="font-display leading-tight">
-        <span className="block text-sm font-bold tracking-tight text-ocean">Whitsunday</span>
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-700">Junk Removal</span>
-      </span>
-    </span>
-  );
+  return <BrandLogo height={small ? 34 : 38} />;
 }

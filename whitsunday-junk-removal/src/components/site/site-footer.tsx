@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "./wordmark";
 import { AREA_PAGES, AREAS, SERVICE_PAGES } from "@/lib/landing-pages";
 import type { PublicInfo } from "@/lib/public";
 
@@ -8,7 +9,7 @@ export function SiteFooter({ info, tel }: { info: PublicInfo; tel: string | null
       <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:px-4">
         <div className="sm:col-span-2">
           <Link href="/" className="inline-block">
-            <WordmarkLight />
+            <Wordmark tone="light" />
           </Link>
           <p className="mt-4 max-w-sm text-sm text-white/75">
             Junk &amp; rubbish removal across the Whitsunday Region, QLD.{info.abn ? ` ABN ${info.abn}.` : ""}
@@ -84,23 +85,5 @@ export function SiteFooter({ info, tel }: { info: PublicInfo; tel: string | null
       </div>
       <p className="mx-auto mt-10 max-w-7xl text-xs text-white/50 lg:px-4">© {new Date().getFullYear()} {info.businessName}</p>
     </footer>
-  );
-}
-
-function WordmarkLight() {
-  return (
-    <span className="flex items-center gap-2.5">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-aqua-400 text-ocean shadow-md">
-        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" />
-          <circle cx="7" cy="17.5" r="1.8" />
-          <circle cx="17" cy="17.5" r="1.8" />
-        </svg>
-      </span>
-      <span className="font-display leading-none">
-        <span className="block text-[1.05rem] font-extrabold tracking-tight text-white">Whitsunday</span>
-        <span className="mt-0.5 block text-[10.5px] font-bold uppercase tracking-[0.2em] text-teal-300">Junk Removal</span>
-      </span>
-    </span>
   );
 }

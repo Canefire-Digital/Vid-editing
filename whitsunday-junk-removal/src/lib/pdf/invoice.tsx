@@ -1,6 +1,7 @@
 import "server-only";
-import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { aud, dmy } from "../format";
+import { LOGO_LIGHT_PNG, LOGO_RATIO } from "./logo";
 import type { InvoiceItem, InvoiceSummary, Payment, Settings } from "../types";
 
 const NAVY = "#081426";
@@ -10,8 +11,6 @@ const MUTED = "#5b6b80";
 const s = StyleSheet.create({
   page: { padding: 40, fontSize: 10, fontFamily: "Helvetica", color: "#0f172a" },
   band: { backgroundColor: NAVY, margin: -40, marginBottom: 28, paddingVertical: 26, paddingHorizontal: 40, flexDirection: "row", justifyContent: "space-between" },
-  brand: { color: "#ffffff", fontSize: 18, fontFamily: "Helvetica-Bold" },
-  brandSub: { color: "#5eead4", fontSize: 8, letterSpacing: 2, marginTop: 3 },
   bandRight: { color: "#cbd5e1", fontSize: 9, textAlign: "right", lineHeight: 1.5 },
   title: { fontSize: 22, fontFamily: "Helvetica-Bold", color: NAVY },
   row: { flexDirection: "row" },
@@ -46,11 +45,12 @@ function InvoiceDoc({ settings, invoice, items, payments, client }: Props) {
     <Document title={`${invoice.invoice_number} — ${settings.business_name}`} author={settings.business_name}>
       <Page size="A4" style={s.page}>
         <View style={s.band}>
-          <View>
-            <Text style={s.brand}>{settings.business_name}</Text>
-            <Text style={s.brandSub}>RUBBISH & JUNK REMOVAL · WHITSUNDAYS</Text>
+          <View style={{ justifyContent: "center" }}>
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image, not an HTML img */}
+            <Image src={LOGO_LIGHT_PNG} style={{ height: 36, width: 36 * LOGO_RATIO }} />
           </View>
           <View>
+            <Text style={[s.bandRight, { color: "#ffffff", fontFamily: "Helvetica-Bold" }]}>{settings.business_name}</Text>
             {settings.abn && <Text style={s.bandRight}>ABN {settings.abn}</Text>}
             {contact && <Text style={s.bandRight}>{contact}</Text>}
             {settings.postal_address && <Text style={s.bandRight}>{settings.postal_address}</Text>}
