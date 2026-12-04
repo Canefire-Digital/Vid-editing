@@ -3,6 +3,7 @@
 import { useId } from "react";
 import type { Sprite } from "@/lib/junk-pricing";
 import { SPRITE_ASPECT, SpriteArt } from "./item-sprites";
+import { TONE_LIGHT, TrailerBack, TrailerFront, TrailerWheels, trailerGeom } from "./trailer-art";
 
 export type Piece = { key: string; sprite: Sprite; m3: number; label: string };
 
@@ -95,15 +96,7 @@ export function TrailerScene({
       {/* trailer body (sags with weight) */}
       <div className="absolute inset-0 transition-transform duration-700 ease-out" style={{ transform: `translateY(${sag}%)` }}>
         {/* see-through mesh sides, behind the load */}
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 56" aria-hidden="true">
-          <defs>
-            <pattern id={mesh} width="1.8" height="1.8" patternUnits="userSpaceOnUse">
-              <path d="M1.8 0H0V1.8" fill="none" stroke="#0b2545" strokeOpacity=".18" strokeWidth=".16" />
-            </pattern>
-          </defs>
-          <rect x={BX} y={TOP} width={BW} height={BH} fill="#fff" fillOpacity=".6" />
-          <rect x={BX} y={TOP} width={BW} height={BH} fill={`url(#${mesh})`} />
-        </svg>
+        <TrailerBack g={G} t={TONE_LIGHT} id={mesh} />
 
         {/* items: positioned with the `translate` property in container units, so re-packing slides on the
             GPU (no layout per frame); one shared shadow instead of one filter per item */}
@@ -142,7 +135,7 @@ export function TrailerScene({
         </div>
 
         {/* frame, skirt, mudguard and drawbar: drawn over the load, in the logo's style */}
-        <TrailerFrame />
+        <TrailerFront g={G} t={TONE_LIGHT} />
 
         {/* fill line */}
         {fillPct > 0 && (
@@ -155,25 +148,7 @@ export function TrailerScene({
       </div>
 
       {/* wheels + ground line: these don't sag */}
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 56" aria-hidden="true">
-        <defs>
-          <linearGradient id={`${mesh}-ground`} x1="0" x2="1">
-            <stop offset="0" stopColor="#1f7aa3" stopOpacity="0" />
-            <stop offset=".2" stopColor="#1f7aa3" />
-            <stop offset=".8" stopColor="#1f7aa3" />
-            <stop offset="1" stopColor="#1f7aa3" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <rect x="2" y={GROUND} width="94" height=".8" rx=".4" fill={`url(#${mesh}-ground)`} />
-        {WHEELS.map((cx) => (
-          <g key={cx}>
-            <circle cx={cx} cy={AXLE} r={WHEEL_R + 0.7} fill="#fff" />
-            <circle cx={cx} cy={AXLE} r={WHEEL_R} fill={INK} />
-            <circle cx={cx} cy={AXLE} r={WHEEL_R * 0.52} fill="none" stroke="#fff" strokeWidth=".75" />
-            <circle cx={cx} cy={AXLE} r={WHEEL_R * 0.2} fill="#fff" />
-          </g>
-        ))}
-      </svg>
+      <TrailerWheels g={G} t={TONE_LIGHT} id={`${mesh}-ground`} />
 
       {/* payload gauge */}
       <div className="absolute right-[3%] top-[5%] w-[34%] rounded-xl bg-white/95 p-[1.6%] shadow-sm">
@@ -206,77 +181,14 @@ export function TrailerScene({
   );
 }
 
-// ---- Trailer drawing (scene is 100 × 56 units; the bed percentages below match it) ----
-const INK = "#0b0d10";
+// Scene is 100 × 56 units; the bed percentages match the trailer drawing.
 const BED = { left: 17, width: 60, bottom: 30, height: 36 }; // % of the scene (top band left clear for the price badge)
-const BX = BED.left;
-const BW = BED.width;
-const BOT = 56 * (1 - BED.bottom / 100); // bed floor (y, units)
-const TOP = 56 * (1 - (BED.bottom + BED.height) / 100);
-const BH = BOT - TOP;
-const SKIRT = 4.4; // solid lower panel
-const WHEEL_R = 4.3;
-const AXLE = 45.2;
-const GROUND = AXLE + WHEEL_R + 0.1;
-const MID = BX + BW / 2;
-const TIP = BX - 12; // front of the drawbar
-const WHEELS = [MID - 4.8, MID + 4.8];
-
-// Recycle mark (lucide "recycle", 24×24 stroke paths)
-const RECYCLE = [
-  "M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5",
-  "M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12",
-  "m14 16-3 3 3 3",
-  "M8.293 13.596 7.196 9.5 3.1 10.598",
-  "m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843",
-  "m13.378 9.633 4.096 1.098 1.097-4.096",
-];
-
-function TrailerFrame() {
-  const posts = [0, 1 / 3, 2 / 3, 1].map((f) => BX + BW * f);
-  const guardL = WHEELS[0] - WHEEL_R - 1.6;
-  const guardR = WHEELS[1] + WHEEL_R + 1.6;
-  return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 56" aria-hidden="true">
-      {/* drawbar (A-frame, side view), coupling and jack stand */}
-      <path d={`M${BX} ${BOT + 1.2} L${TIP} ${BOT + 2.5} L${TIP} ${BOT + 3.7} L${BX} ${BOT + 3.8} Z`} fill={INK} />
-      <rect x={TIP - 2.6} y={BOT + 2.2} width="3" height="1.9" rx=".8" fill="#fff" stroke={INK} strokeWidth=".7" />
-      <rect x={TIP + 2.2} y={BOT - 1.6} width="1.1" height={GROUND - BOT + 1.2} fill={INK} />
-      <rect x={TIP + 1.3} y={BOT - 2.2} width="2.9" height=".9" rx=".3" fill={INK} />
-      <rect x={TIP + 0.9} y={GROUND - 0.8} width="3.7" height=".9" rx=".3" fill={INK} />
-      {/* toolbox on the drawbar */}
-      <rect x={BX - 5.6} y={BOT - 3.6} width="4.6" height="4.6" rx=".5" fill="#fff" stroke={INK} strokeWidth=".75" />
-      <path d={`M${BX - 4.8} ${BOT - 1.6}h3`} stroke={INK} strokeWidth=".5" strokeLinecap="round" />
-
-      {/* rear gate latches */}
-      {[TOP + BH * 0.22, TOP + BH * 0.68].map((y) => (
-        <rect key={y} x={BX + BW + 0.4} y={y} width="2" height="1.4" rx=".35" fill={INK} />
-      ))}
-
-      {/* corner + panel posts, top rail and a thin middle rail (mesh stays see-through) */}
-      <rect x={BX} y={TOP + BH * 0.5 - 0.25} width={BW} height=".5" fill={INK} fillOpacity=".55" />
-      {posts.map((x, i) => {
-        const w = i === 0 || i === posts.length - 1 ? 1.7 : 1.1;
-        return <rect key={x} x={x - w / 2} y={TOP} width={w} height={BH} fill={INK} />;
-      })}
-      <rect x={BX - 1} y={TOP - 1.3} width={BW + 2} height="2.6" rx=".5" fill={INK} />
-      <rect x={BX} y={TOP - 0.15} width={BW} height=".32" fill="#fff" fillOpacity=".85" />
-
-      {/* solid lower skirt with a white pinstripe and the recycle mark */}
-      <rect x={BX - 1} y={BOT} width={BW + 2} height={SKIRT} rx=".5" fill={INK} />
-      <rect x={BX + 0.6} y={BOT + 0.7} width={BW - 1.2} height=".3" fill="#fff" fillOpacity=".85" />
-      <g transform={`translate(${BX + BW * 0.17 - 1.75} ${BOT + 1.25}) scale(${3.5 / 24})`} fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-        {RECYCLE.map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
-
-      {/* mudguard arch over the tandem wheels */}
-      <path
-        d={`M${guardL} ${AXLE} V${BOT + 3} Q${guardL} ${BOT + 0.2} ${guardL + 3} ${BOT + 0.2} H${guardR - 3} Q${guardR} ${BOT + 0.2} ${guardR} ${BOT + 3} V${AXLE} Z`}
-        fill={INK}
-      />
-      <rect x={BX - 1} y={BOT + SKIRT - 0.2} width={BW + 2} height=".9" rx=".3" fill={INK} />
-    </svg>
-  );
-}
+const G = trailerGeom({
+  vw: 100,
+  vh: 56,
+  bx: BED.left,
+  bw: BED.width,
+  top: 56 * (1 - (BED.bottom + BED.height) / 100),
+  bot: 56 * (1 - BED.bottom / 100),
+  wheelR: 4.3,
+});
