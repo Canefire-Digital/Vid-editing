@@ -69,7 +69,7 @@ export const LANDING_PAGES: LandingPage[] = [
     place: "Airlie Beach",
     title: "Rubbish Removal Airlie Beach | Same-Visit Junk Removal",
     description:
-      "Junk and rubbish removal in Airlie Beach: holiday apartments, hillside homes and Main Street businesses. Fixed load prices, we do the lifting, gone the same visit.",
+      "Rubbish removal in Airlie Beach: apartments, hillside homes and businesses. Fixed load prices from $180, we do the lifting and it's gone the same visit.",
     eyebrow: "Airlie Beach · Jubilee Pocket · Shute Harbour · Mandalay",
     h1: "Rubbish removal in Airlie Beach",
     intro:
@@ -112,7 +112,7 @@ export const LANDING_PAGES: LandingPage[] = [
     place: "Cannonvale",
     title: "Rubbish Removal Cannonvale | Household & Garden Junk",
     description:
-      "Rubbish and junk removal in Cannonvale and Cannon Valley: garage clear-outs, green waste, old furniture and whitegoods. Fixed load pricing from $180, we do the lifting.",
+      "Rubbish removal in Cannonvale & Cannon Valley: garage clear-outs, green waste, furniture and whitegoods. Fixed load prices from $180, we do the lifting.",
     eyebrow: "Cannonvale · Cannon Valley · Woodwark · Riordanvale",
     h1: "Rubbish removal in Cannonvale",
     intro:
@@ -195,7 +195,7 @@ export const LANDING_PAGES: LandingPage[] = [
     place: "Bowen",
     title: "Rubbish Removal Bowen | Junk Removal by Arrangement",
     description:
-      "Junk and rubbish removal in Bowen, Queens Beach and surrounds by arrangement. Full-load jobs and multi-trailer clear-outs, fixed pricing plus tip fees at cost.",
+      "Rubbish removal in Bowen & Queens Beach by arrangement. Full-load and multi-trailer clear-outs at fixed prices, tip fees at cost. Get a free quote.",
     eyebrow: "Bowen · Queens Beach · Horseshoe Bay · Merinda",
     h1: "Rubbish removal in Bowen",
     intro:
@@ -232,7 +232,7 @@ export const LANDING_PAGES: LandingPage[] = [
     serviceType: "End of lease rubbish removal",
     title: "End-of-Lease & Vacate Cleanouts | Whitsunday Junk Removal",
     description:
-      "Tenant left furniture behind? Vacate cleanouts for property managers and tenants across Airlie Beach, Cannonvale and Proserpine. On account, with photos for the file.",
+      "Vacate cleanouts for property managers and tenants in Airlie Beach, Cannonvale & Proserpine. On account, fast turnaround, with before and after photos.",
     eyebrow: "For property managers, landlords and tenants",
     h1: "End-of-lease and vacate cleanouts",
     intro:
@@ -316,7 +316,7 @@ export const LANDING_PAGES: LandingPage[] = [
     serviceType: "Green waste removal",
     title: "Green Waste Removal & Storm Clean-Up | Whitsundays",
     description:
-      "Palm fronds, branches, hedge trimmings and storm debris removed across Airlie Beach, Cannonvale and Proserpine. Clean green waste means no tip fees on top of the load price.",
+      "Green waste & storm debris removal in Airlie Beach, Cannonvale & Proserpine: palm fronds, branches, hedge trimmings. No tip fees on clean green waste.",
     eyebrow: "Yard clean-ups · Palm fronds · Cyclone-season debris",
     h1: "Green waste removal and storm clean-ups",
     intro:

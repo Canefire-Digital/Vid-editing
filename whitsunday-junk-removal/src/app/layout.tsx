@@ -9,11 +9,11 @@ const display = Bricolage_Grotesque({ variable: "--font-head", subsets: ["latin"
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Whitsunday Junk Removal | Rubbish Removal Airlie Beach, Cannonvale & Proserpine",
+    default: "Whitsunday Junk Removal | Rubbish Removal Airlie Beach",
     template: "%s | Whitsunday Junk Removal",
   },
   description:
-    "Fast, local junk and rubbish removal across the Whitsundays. House cleanouts, end-of-lease, green waste, furniture and commercial clear-outs. Fixed load pricing from $180.",
+    "Local junk & rubbish removal in Airlie Beach, Cannonvale & Proserpine. Fixed trailer-load prices from $180, an instant online price, and we do the lifting.",
   openGraph: { type: "website", locale: "en_AU", siteName: "Whitsunday Junk Removal" },
   manifest: "/manifest.webmanifest",
 };
