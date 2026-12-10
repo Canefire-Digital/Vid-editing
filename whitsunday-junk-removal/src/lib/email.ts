@@ -9,6 +9,8 @@ export async function sendEmail(opts: {
   html: string;
   text: string;
   replyTo?: string | null;
+  /** Hidden copy, e.g. so the business inbox keeps a record of what was sent */
+  bcc?: string | null;
   attachments?: Attachment[];
 }): Promise<string | null> {
   const key = process.env.RESEND_API_KEY;
@@ -29,6 +31,7 @@ export async function sendEmail(opts: {
         html: opts.html,
         text: opts.text,
         reply_to: opts.replyTo || undefined,
+        bcc: opts.bcc ? [opts.bcc] : undefined,
         attachments: opts.attachments?.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })),
       }),
     });

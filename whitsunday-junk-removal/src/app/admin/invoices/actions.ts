@@ -140,6 +140,8 @@ export async function sendInvoiceAction(_prev: ActionResult, fd: FormData): Prom
     text: lines.join("\n"),
     html,
     replyTo: settings.email,
+    // Copy to the business inbox (Settings → Email) so there's a record; skipped if it's already a recipient
+    bcc: settings.email && !to.some((t) => t.toLowerCase() === settings.email!.toLowerCase()) ? settings.email : null,
     attachments: [{ filename: `${invoice.invoice_number}.pdf`, content: pdf }],
   });
   if (err) return { error: err };
