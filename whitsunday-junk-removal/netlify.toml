@@ -1,0 +1,25 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Next.js runtime: turns the .next build into Netlify functions + routing.
+# Declared explicitly so it always runs (without it the site 404s).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# One public address: send the old netlify.app address to the real domain.
+# (Branch and deploy-preview URLs use a different hostname, so they still work for testing.)
+[[redirects]]
+  from = "https://whitsunday-junk-removal.netlify.app/*"
+  to = "https://www.whitsundayjunkremoval.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://whitsunday-junk-removal.netlify.app/*"
+  to = "https://www.whitsundayjunkremoval.com/:splat"
+  status = 301
+  force = true
